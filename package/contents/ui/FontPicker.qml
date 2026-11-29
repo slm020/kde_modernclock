@@ -21,13 +21,28 @@ RowLayout {
         implicitWidth: 220
         currentIndex: Math.max(0, picker.families.indexOf(picker.family))
         onActivated: picker.family = currentIndex === 0 ? "" : currentText
+        popup: Popup {
+            y: combo.height
+            width: Math.max(combo.width, 420)
+            height: Math.min(contentItem.implicitHeight + 2, 420)
+            padding: 1
+            contentItem: ListView {
+                clip: true
+                implicitHeight: contentHeight
+                model: combo.popup.visible ? combo.delegateModel : null
+                currentIndex: combo.highlightedIndex
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AlwaysOn }
+            }
+        }
         delegate: ItemDelegate {
             required property string modelData
             required property int index
-            width: combo.width
+            width: ListView.view ? ListView.view.width : combo.width
             highlighted: combo.highlightedIndex === index
             contentItem: Text {
-                text: modelData
+                // "Arial - SUNDAY": name and the real sample, both in that font
+                text: (index === 0 ? i18n("Default") : modelData) + "  -  " + picker.sample
                 font.family: index === 0 ? picker.defaultFamily : modelData
                 font.pixelSize: 16
                 color: parent.highlighted ? "white" : palette.text
