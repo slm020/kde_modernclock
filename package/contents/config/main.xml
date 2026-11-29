@@ -51,11 +51,32 @@
         <entry name="time_character" type="String">
             <default>-</default>
         </entry>
-        <entry name="line_order" type="Int">
-            <default>0</default>
+        <entry name="layout" type="String">
+            <default>day|date|time</default>
         </entry>
         <entry name="line_gap" type="Int">
             <default>5</default>
+        </entry>
+        <entry name="item_gap" type="Int">
+            <default>12</default>
+        </entry>
+        <entry name="day_font_family" type="String">
+            <default></default>
+        </entry>
+        <entry name="date_font_family" type="String">
+            <default></default>
+        </entry>
+        <entry name="time_font_family" type="String">
+            <default></default>
+        </entry>
+        <entry name="day_font_bold" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="date_font_bold" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="time_font_bold" type="Bool">
+            <default>false</default>
         </entry>
     </group>
 </kcfg> 

@@ -23,34 +23,56 @@ Kirigami.ScrollablePage {
     property alias cfg_time_character: timeCharacter.text
     property alias cfg_date_format: dateFormat.text
     property alias cfg_date_font_color: dateFontColor.color
-    property alias cfg_line_order: lineOrder.currentIndex
+    property string cfg_layout
+    property alias cfg_item_gap: itemGap.value
+    property alias cfg_day_font_family: dayFont.family
+    property alias cfg_date_font_family: dateFont.family
+    property alias cfg_time_font_family: timeFont.family
+    property alias cfg_day_font_bold: dayFont.bold
+    property alias cfg_date_font_bold: dateFont.bold
+    property alias cfg_time_font_bold: timeFont.bold
     property alias cfg_line_gap: lineGap.value
+
+    FontLoader { id: anuratiFont; source: "../fonts/Anurati.otf" }
+    FontLoader { id: poppinsFont; source: "../fonts/Poppins.ttf" }
+
+    // live sample text in the currently selected formats
+    readonly property var now: new Date()
+    readonly property string dayText: Qt.formatDate(now, "dddd").toUpperCase()
+    readonly property string dateText: Qt.formatDate(now, cfg_date_format).toUpperCase()
+    readonly property string timeText: cfg_time_character + " " +
+        Qt.formatTime(now, cfg_use_24_hour_format ? "hh:mm" : "hh:mm AP") + " " + cfg_time_character
 
     Kirigami.FormLayout {
         Title {
             title: i18n("Layout")
         }
-        RowLayout {
-            Label {
-                text: i18n("Line order (top to bottom)")
-            }
-            ComboBox {
-                id: lineOrder
-                model: [
-                    i18n("Day, Date, Time"),
-                    i18n("Day, Time, Date"),
-                    i18n("Date, Day, Time"),
-                    i18n("Date, Time, Day"),
-                    i18n("Time, Day, Date"),
-                    i18n("Time, Date, Day")
-                ]
-            }
+        Label {
+            text: i18n("Drag Day, Date and Time between lines, or side by side on the same line:")
+        }
+        LayoutEditor {
+            value: appearancePage.cfg_layout
+            texts: ({ day: dayText, date: dateText, time: timeText })
+            families: ({
+                day: cfg_day_font_family !== "" ? cfg_day_font_family : anuratiFont.name,
+                date: cfg_date_font_family !== "" ? cfg_date_font_family : poppinsFont.name,
+                time: cfg_time_font_family !== "" ? cfg_time_font_family : poppinsFont.name })
+            bolds: ({ day: cfg_day_font_bold, date: cfg_date_font_bold, time: cfg_time_font_bold })
+            colors: ({ day: cfg_day_font_color, date: cfg_date_font_color, time: cfg_time_font_color })
+            shown: ({ day: showDay.checked, date: showDate.checked, time: showTime.checked })
+            onEdited: (v) => appearancePage.cfg_layout = v
         }
         NumberField {
             id: lineGap
-            label: i18n("Gap between lines (px, can be negative)")
+            label: i18n("Vertical gap between lines (px, negative = closer)")
             from: -100
             to: 100
+        }
+        NumberField {
+            id: itemGap
+            label: i18n("Horizontal gap between items on a line (px)")
+            from: -100
+            to: 200
         }
         Title {
             title: i18n("Day")
@@ -63,6 +85,12 @@ Kirigami.ScrollablePage {
                 id: showDay
             }
         }
+        FontPicker {
+            id: dayFont
+            sample: dayText
+            defaultFamily: anuratiFont.name
+            sampleColor: cfg_day_font_color
+        }
         NumberField {
             id: dayFontSize
             label: i18n("Font Size")
@@ -70,6 +98,7 @@ Kirigami.ScrollablePage {
         NumberField {
             id: dayLetterSpacing
             label: i18n("Letter Spacing")
+            from: -20
         }
         ColorDial {
             id: dayFontColor
@@ -86,6 +115,12 @@ Kirigami.ScrollablePage {
                 id: showDate
             }
         }
+        FontPicker {
+            id: dateFont
+            sample: dateText
+            defaultFamily: poppinsFont.name
+            sampleColor: cfg_date_font_color
+        }
         NumberField {
             id: dateFontSize
             label: i18n("Font Size")
@@ -93,6 +128,7 @@ Kirigami.ScrollablePage {
         NumberField {
             id: dateLetterSpacing
             label: i18n("Letter Spacing")
+            from: -20
         }
         RowLayout {
             Label {
@@ -118,6 +154,12 @@ Kirigami.ScrollablePage {
                 id: showTime
             }
         }
+        FontPicker {
+            id: timeFont
+            sample: timeText
+            defaultFamily: poppinsFont.name
+            sampleColor: cfg_time_font_color
+        }
         NumberField {
             id: timeFontSize
             label: i18n("Font Size")
@@ -125,6 +167,7 @@ Kirigami.ScrollablePage {
         NumberField {
             id: timeLetterSpacing
             label: i18n("Letter Spacing")
+            from: -20
         }
         RowLayout {
             Label {

@@ -34,7 +34,11 @@ PlasmoidItem {
         Layout.preferredWidth: Layout.minimumWidth
         Layout.preferredHeight: Layout.minimumHeight
 
-        // Updating time every minute
+        // The three pieces of text, updated every minute
+        property string dayText: ""
+        property string dateText: ""
+        property string timeText: ""
+
         Plasma5Support.DataSource {
             id: dataSource
             engine: "time"
@@ -45,7 +49,7 @@ PlasmoidItem {
             property bool use24HourFormat: plasmoid.configuration.use_24_hour_format
             property string timeCharacter: plasmoid.configuration.time_character
             property string dateFormat: plasmoid.configuration.date_format
-            
+
             onUse24HourFormatChanged: dataChanged()
             onTimeCharacterChanged: dataChanged()
             onDateFormatChanged: dataChanged()
@@ -53,109 +57,72 @@ PlasmoidItem {
             onDataChanged: {
                 var time_format = use24HourFormat ? "hh:mm" : "hh:mm AP"
                 var curDate = dataSource.data["Local"]["DateTime"]
-                display_day.text = Qt.formatDate(curDate, "dddd").toUpperCase()
-                display_date.text = Qt.formatDate(curDate, dateFormat).toUpperCase()
-                display_time.text = timeCharacter + " " + Qt.formatTime(curDate, time_format) + " " + timeCharacter
+                dayText = Qt.formatDate(curDate, "dddd").toUpperCase()
+                dateText = Qt.formatDate(curDate, dateFormat).toUpperCase()
+                timeText = timeCharacter + " " + Qt.formatTime(curDate, time_format) + " " + timeCharacter
             }
-
-            
         }
 
-        // Main Content
-        // Display order of the three lines, indexed by cfg line_order.
-        // Each entry lists the row (0 = top) of [day, date, time].
-        readonly property var rowsForOrder: [
-            [0, 1, 2], // Day, Date, Time
-            [0, 2, 1], // Day, Time, Date
-            [1, 0, 2], // Date, Day, Time
-            [2, 0, 1], // Date, Time, Day
-            [1, 2, 0], // Time, Day, Date
-            [2, 1, 0]  // Time, Date, Day
-        ]
-        property var rows: rowsForOrder[Math.max(0, Math.min(5, plasmoid.configuration.line_order))]
+        // Layout: "day|date|time" = one item per line; "time,date|day" = time and
+        // date side by side on line 1, day on line 2. Empty lines are skipped.
+        readonly property var lineList: {
+            var out = [], seen = {}
+            var parts = plasmoid.configuration.layout.split("|")
+            for (var i = 0; i < parts.length; i++) {
+                var items = parts[i].split(",").filter(function (n) {
+                    if (n !== "day" && n !== "date" && n !== "time") return false
+                    if (seen[n]) return false
+                    seen[n] = true
+                    return true
+                })
+                if (items.length > 0) out.push(items)
+            }
+            // an item that is switched on but missing from the layout still shows
+            var missing = ["day", "date", "time"].filter(function (n) {
+                return !seen[n] && plasmoid.configuration["show_" + n]
+            })
+            if (missing.length > 0) out.push(missing)
+            return out
+        }
 
-        // Lines are positioned by hand (not with a Layout) so that changing
-        // the order or gap in the settings re-flows instantly.
-        Item {
+        function isShown(kind) {
+            return plasmoid.configuration["show_" + kind]
+        }
+
+        Column {
             id: container
             anchors.centerIn: parent
+            spacing: plasmoid.configuration.line_gap
 
-            readonly property real gap: plasmoid.configuration.line_gap
-            readonly property var lines: [display_day, display_date, display_time]
+            Repeater {
+                model: lineList
+                delegate: RowLayout {
+                    id: lineRow
+                    required property var modelData
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: plasmoid.configuration.item_gap
+                    // a line whose items are all hidden takes no room (or gap)
+                    visible: modelData.some(function (k) { return isShown(k) })
 
-            // Y position of line `idx`: heights of the visible lines above it + gaps
-            function yFor(idx) {
-                var y = 0
-                for (var i = 0; i < lines.length; i++) {
-                    if (i !== idx && lines[i].visible && rows[i] < rows[idx])
-                        y += lines[i].implicitHeight + gap
+                    Repeater {
+                        model: lineRow.modelData
+                        delegate: PlasmaComponents.Label {
+                            required property string modelData
+                            readonly property string kind: modelData
+                            readonly property string fam: plasmoid.configuration[kind + "_font_family"]
+
+                            visible: isShown(kind)
+                            text: kind === "day" ? dayText : kind === "date" ? dateText : timeText
+                            font.pixelSize: plasmoid.configuration[kind + "_font_size"]
+                            font.letterSpacing: plasmoid.configuration[kind + "_letter_spacing"]
+                            font.family: fam !== "" ? fam : (kind === "day" ? font_anurati.name : font_poppins.name)
+                            font.bold: plasmoid.configuration[kind + "_font_bold"]
+                            color: plasmoid.configuration[kind + "_font_color"]
+                            horizontalAlignment: Text.AlignHCenter
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+                    }
                 }
-                return y
-            }
-
-            implicitWidth: Math.max(
-                display_day.visible ? display_day.implicitWidth : 0,
-                display_date.visible ? display_date.implicitWidth : 0,
-                display_time.visible ? display_time.implicitWidth : 0)
-            implicitHeight: {
-                var h = 0, n = 0
-                for (var i = 0; i < lines.length; i++) {
-                    if (lines[i].visible) { h += lines[i].implicitHeight; n++ }
-                }
-                return h + Math.max(0, n - 1) * gap
-            }
-            width: implicitWidth
-            height: implicitHeight
-
-            // The day ("Tuesday", "Wednesday" etc..)
-            PlasmaComponents.Label {
-                id: display_day
-                x: (container.width - width) / 2
-                y: container.yFor(0)
-                
-                // visible
-                visible: plasmoid.configuration.show_day
-
-                // font settings
-                font.pixelSize: plasmoid.configuration.day_font_size
-                font.letterSpacing: plasmoid.configuration.day_letter_spacing
-                font.family: font_anurati.name
-                color: plasmoid.configuration.day_font_color
-                horizontalAlignment: Text.AlignHCenter 
-            }
-
-            // The Date
-            PlasmaComponents.Label {
-                id: display_date
-                x: (container.width - width) / 2
-                y: container.yFor(1)
-
-                // visibility
-                visible: plasmoid.configuration.show_date
-
-                // font settings
-                font.pixelSize: plasmoid.configuration.date_font_size
-                font.letterSpacing: plasmoid.configuration.date_letter_spacing
-                font.family: font_poppins.name
-                color: plasmoid.configuration.date_font_color
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            // The Time
-            PlasmaComponents.Label {
-                id: display_time
-                x: (container.width - width) / 2
-                y: container.yFor(2)
-
-                // visibility
-                visible: plasmoid.configuration.show_time
-
-                // font settings
-                font.pixelSize: plasmoid.configuration.time_font_size
-                font.family: font_poppins.name
-                color: plasmoid.configuration.time_font_color
-                font.letterSpacing: plasmoid.configuration.time_letter_spacing
-                horizontalAlignment: Text.AlignHCenter
             }
         }
     }
