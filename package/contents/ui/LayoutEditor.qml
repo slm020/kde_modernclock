@@ -120,6 +120,7 @@ Item {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.OpenHandCursor
+                                preventStealing: true
                                 property point grab
                                 onPressed: (m) => {
                                     grab = Qt.point(m.x, m.y)
