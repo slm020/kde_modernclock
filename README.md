@@ -31,15 +31,6 @@ Fork of [prayag2/kde_modernclock](https://github.com/prayag2/kde_modernclock) wi
 
 Install this fork: `git clone https://github.com/slm020/kde_modernclock && kpackagetool6 -t Plasma/Applet -i kde_modernclock/package` (use `-u` to upgrade), then add "Modern Clock" as a widget. All credit for the original widget goes to Prayag Jain; this fork keeps the GPL licence.
 
-## Installation
-#### KDE Store (Preferred way)
-1. Right click on the desktop
-2. Click on "Add Widgets"
-3. Click on "Get New Widgets"
-4. Click on "Download New Plasma Widgets"
-5. Search for "Modern Clock"
-6. Click on "Install" and you're done!
-
 #### From this repository
 1. Clone this repository  
 `git clone https://github.com/prayag2/kde_modernclock && cd kde_modernclock/`  
