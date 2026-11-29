@@ -23,8 +23,35 @@ Kirigami.ScrollablePage {
     property alias cfg_time_character: timeCharacter.text
     property alias cfg_date_format: dateFormat.text
     property alias cfg_date_font_color: dateFontColor.color
+    property alias cfg_line_order: lineOrder.currentIndex
+    property alias cfg_line_gap: lineGap.value
 
     Kirigami.FormLayout {
+        Title {
+            title: i18n("Layout")
+        }
+        RowLayout {
+            Label {
+                text: i18n("Line order (top to bottom)")
+            }
+            ComboBox {
+                id: lineOrder
+                model: [
+                    i18n("Day, Date, Time"),
+                    i18n("Day, Time, Date"),
+                    i18n("Date, Day, Time"),
+                    i18n("Date, Time, Day"),
+                    i18n("Time, Day, Date"),
+                    i18n("Time, Date, Day")
+                ]
+            }
+        }
+        NumberField {
+            id: lineGap
+            label: i18n("Gap between lines (px, can be negative)")
+            from: -100
+            to: 100
+        }
         Title {
             title: i18n("Day")
         }

@@ -62,16 +62,32 @@ PlasmoidItem {
         }
 
         // Main Content
-        Column {
+        // Display order of the three lines, indexed by cfg line_order.
+        // Each entry lists the row (0 = top) of [day, date, time].
+        readonly property var rowsForOrder: [
+            [0, 1, 2], // Day, Date, Time
+            [0, 2, 1], // Day, Time, Date
+            [1, 0, 2], // Date, Day, Time
+            [2, 0, 1], // Date, Time, Day
+            [1, 2, 0], // Time, Day, Date
+            [2, 1, 0]  // Time, Date, Day
+        ]
+        property var rows: rowsForOrder[Math.max(0, Math.min(5, plasmoid.configuration.line_order))]
+
+        GridLayout {
             id: container
 
-            // Column settings
+            // Layout settings: a single column, rows placed by line_order
             anchors.centerIn: parent
-            spacing: 5
+            columns: 1
+            rowSpacing: plasmoid.configuration.line_gap
+            columnSpacing: 0
 
             // The day ("Tuesday", "Wednesday" etc..)
             PlasmaComponents.Label {
                 id: display_day
+                Layout.row: rows[0]
+                Layout.alignment: Qt.AlignHCenter
                 
                 // visible
                 visible: plasmoid.configuration.show_day
@@ -81,13 +97,14 @@ PlasmoidItem {
                 font.letterSpacing: plasmoid.configuration.day_letter_spacing
                 font.family: font_anurati.name
                 color: plasmoid.configuration.day_font_color
-                anchors.horizontalCenter: parent.horizontalCenter
                 horizontalAlignment: Text.AlignHCenter 
             }
 
             // The Date
             PlasmaComponents.Label {
                 id: display_date
+                Layout.row: rows[1]
+                Layout.alignment: Qt.AlignHCenter
 
                 // visibility
                 visible: plasmoid.configuration.show_date
@@ -98,12 +115,13 @@ PlasmoidItem {
                 font.family: font_poppins.name
                 color: plasmoid.configuration.date_font_color
                 horizontalAlignment: Text.AlignHCenter
-                anchors.horizontalCenter: parent.horizontalCenter
             }
 
             // The Time
             PlasmaComponents.Label {
                 id: display_time
+                Layout.row: rows[2]
+                Layout.alignment: Qt.AlignHCenter
 
                 // visibility
                 visible: plasmoid.configuration.show_time
@@ -114,7 +132,6 @@ PlasmoidItem {
                 color: plasmoid.configuration.time_font_color
                 font.letterSpacing: plasmoid.configuration.time_letter_spacing
                 horizontalAlignment: Text.AlignHCenter
-                anchors.horizontalCenter: parent.horizontalCenter
             }
         }
     }
