@@ -3,6 +3,7 @@ import QtQuick.Layouts 1.0
 import QtQuick.Controls 2.0
 import QtQuick.Dialogs
 import org.kde.kirigami 2.4 as Kirigami
+import "format.js" as Fmt
 
 Kirigami.ScrollablePage {
     id: appearancePage
@@ -39,7 +40,7 @@ Kirigami.ScrollablePage {
     // live sample text in the currently selected formats
     readonly property var now: new Date()
     readonly property string dayText: Qt.formatDate(now, "dddd").toUpperCase()
-    readonly property string dateText: Qt.formatDate(now, cfg_date_format).toUpperCase()
+    readonly property string dateText: Qt.formatDate(now, Fmt.fixDateFormat(cfg_date_format)).toUpperCase()
     readonly property string timeText: cfg_time_character + " " +
         Qt.formatTime(now, cfg_use_24_hour_format ? "hh:mm" : "hh:mm AP") + " " + cfg_time_character
 
@@ -136,6 +137,8 @@ Kirigami.ScrollablePage {
             }
             TextField {
                 id: dateFormat
+                ToolTip.visible: hovered
+                ToolTip.text: i18n("e.g. dd MMM yyyy, ddd d MMM, dd/MM/yy. Use 'yy for an apostrophe before the year.")
             }
         }
         ColorDial {

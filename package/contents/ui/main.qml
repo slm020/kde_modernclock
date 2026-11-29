@@ -5,6 +5,7 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as Plasma5Support
+import "format.js" as Fmt
 
 PlasmoidItem {
     id: root
@@ -58,7 +59,7 @@ PlasmoidItem {
                 var time_format = use24HourFormat ? "hh:mm" : "hh:mm AP"
                 var curDate = dataSource.data["Local"]["DateTime"]
                 dayText = Qt.formatDate(curDate, "dddd").toUpperCase()
-                dateText = Qt.formatDate(curDate, dateFormat).toUpperCase()
+                dateText = Qt.formatDate(curDate, Fmt.fixDateFormat(dateFormat)).toUpperCase()
                 timeText = timeCharacter + " " + Qt.formatTime(curDate, time_format) + " " + timeCharacter
             }
         }
