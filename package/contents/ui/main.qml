@@ -74,20 +74,44 @@ PlasmoidItem {
         ]
         property var rows: rowsForOrder[Math.max(0, Math.min(5, plasmoid.configuration.line_order))]
 
-        GridLayout {
+        // Lines are positioned by hand (not with a Layout) so that changing
+        // the order or gap in the settings re-flows instantly.
+        Item {
             id: container
-
-            // Layout settings: a single column, rows placed by line_order
             anchors.centerIn: parent
-            columns: 1
-            rowSpacing: plasmoid.configuration.line_gap
-            columnSpacing: 0
+
+            readonly property real gap: plasmoid.configuration.line_gap
+            readonly property var lines: [display_day, display_date, display_time]
+
+            // Y position of line `idx`: heights of the visible lines above it + gaps
+            function yFor(idx) {
+                var y = 0
+                for (var i = 0; i < lines.length; i++) {
+                    if (i !== idx && lines[i].visible && rows[i] < rows[idx])
+                        y += lines[i].implicitHeight + gap
+                }
+                return y
+            }
+
+            implicitWidth: Math.max(
+                display_day.visible ? display_day.implicitWidth : 0,
+                display_date.visible ? display_date.implicitWidth : 0,
+                display_time.visible ? display_time.implicitWidth : 0)
+            implicitHeight: {
+                var h = 0, n = 0
+                for (var i = 0; i < lines.length; i++) {
+                    if (lines[i].visible) { h += lines[i].implicitHeight; n++ }
+                }
+                return h + Math.max(0, n - 1) * gap
+            }
+            width: implicitWidth
+            height: implicitHeight
 
             // The day ("Tuesday", "Wednesday" etc..)
             PlasmaComponents.Label {
                 id: display_day
-                Layout.row: rows[0]
-                Layout.alignment: Qt.AlignHCenter
+                x: (container.width - width) / 2
+                y: container.yFor(0)
                 
                 // visible
                 visible: plasmoid.configuration.show_day
@@ -103,8 +127,8 @@ PlasmoidItem {
             // The Date
             PlasmaComponents.Label {
                 id: display_date
-                Layout.row: rows[1]
-                Layout.alignment: Qt.AlignHCenter
+                x: (container.width - width) / 2
+                y: container.yFor(1)
 
                 // visibility
                 visible: plasmoid.configuration.show_date
@@ -120,8 +144,8 @@ PlasmoidItem {
             // The Time
             PlasmaComponents.Label {
                 id: display_time
-                Layout.row: rows[2]
-                Layout.alignment: Qt.AlignHCenter
+                x: (container.width - width) / 2
+                y: container.yFor(2)
 
                 // visibility
                 visible: plasmoid.configuration.show_time
