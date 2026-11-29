@@ -23,7 +23,8 @@ RowLayout {
         onActivated: picker.family = currentIndex === 0 ? "" : currentText
         popup: Popup {
             y: combo.height
-            width: Math.max(combo.width, 420)
+            margins: 8   // keep the popup inside the settings window
+            width: Math.max(combo.width, Math.min(620, combo.Window.width - 24))
             height: Math.min(contentItem.implicitHeight + 2, 420)
             padding: 1
             contentItem: ListView {
@@ -38,7 +39,7 @@ RowLayout {
         delegate: ItemDelegate {
             required property string modelData
             required property int index
-            width: ListView.view ? ListView.view.width : combo.width
+            width: ListView.view ? ListView.view.width : combo.popup.width
             highlighted: combo.highlightedIndex === index
             contentItem: Text {
                 // "Arial - SUNDAY": name and the real sample, both in that font
